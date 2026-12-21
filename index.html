@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="نظام تسجيل واردات البليستيشن وحساب عمولة 3% يعمل دون اتصال بعد التثبيت.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>حسابات البليستيشن</title>
+<style>
+:root{--bg:#0b1220;--panel:#141f31;--panel2:#1b2940;--line:#2b3b55;--text:#f4f7fb;--muted:#9eacc1;--accent:#53d6a0;--blue:#72a7ff;--red:#ff737d}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#101b2d,#080d17 70%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:20px 14px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 18px}
+h1{font-size:23px;margin:0;font-weight:800}
+.sub{color:var(--muted);font-size:13px;margin-top:5px}
+.date{font-size:12px;color:var(--muted);text-align:left;white-space:nowrap}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px}
+.card .label{font-size:12px;color:var(--muted)}
+.card .value{font-size:25px;font-weight:850;margin-top:6px;font-variant-numeric:tabular-nums}
+.card.highlight{border-color:#287a5b;background:linear-gradient(140deg,#15392f,#142638)}
+.card.highlight .value{color:var(--accent)}
+.section-title{font-size:16px;font-weight:800;margin:20px 2px 10px}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;padding:13px 12px;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.info{flex:1;min-width:0}
+.name{font-size:15px;font-weight:750}
+.detail{font-size:12px;color:var(--muted);margin-top:3px}
+.count{min-width:38px;text-align:center;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.controls{display:flex;align-items:center;gap:8px}
+button{border:0;color:var(--text);font:inherit;cursor:pointer;touch-action:manipulation}
+.step{width:42px;height:42px;border-radius:13px;font-size:25px;font-weight:700;display:grid;place-items:center}
+.plus{background:#1d7658;color:#d9ffef}
+.minus{background:#35445c;color:#fff}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.35}
+.row-total{font-size:12px;color:var(--muted);min-width:90px;text-align:left;font-variant-numeric:tabular-nums}
+.actions{display:flex;gap:9px;margin-top:18px;flex-wrap:wrap}
+.action{padding:11px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-size:13px}
+.action.danger{color:#ff9aa1;border-color:#75404a}
+.note{font-size:12px;line-height:1.7;color:var(--muted);margin:14px 2px}
+.history{margin-top:18px}
+.history-entry{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.history-entry span:last-child{text-align:left;color:var(--muted)}
+footer{color:#6f7e94;text-align:center;font-size:11px;margin-top:25px}
+@media(min-width:560px){.summary{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><h1>حسابات البليستيشن</h1><div class="sub">سجّل كل لعبة أو ساعة باستخدام + و −</div></div>
+ <div class="date"><div id="today"></div><div id="connection" style="margin-top:5px;color:#53d6a0">● متصل</div></div>
+</header>
+
+<section class="summary">
+ <div class="card"><div class="label">إجمالي الواردات اليوم</div><div class="value" id="revenue">0</div><div class="label">دينار عراقي</div></div>
+ <div class="card highlight"><div class="label">عمولتك 3%</div><div class="value" id="commission">0</div><div class="label">دينار عراقي</div></div>
+ <div class="card"><div class="label">عدد العمليات / الساعات</div><div class="value" id="totalCount">0</div><div class="label">إجمالي العدّادات</div></div>
+</section>
+
+<div class="section-title">الألعاب الفردية والجماعية</div>
+<section class="group" id="games">
+ <div class="item" data-key="g1" data-rate="1000"><div class="info"><div class="name">فردي — لاعب واحد</div><div class="detail">1,000 د.ع لكل لعبة</div></div><div class="row-total" id="sum-g1">0 د.ع</div><div class="controls"><button class="step minus" aria-label="ناقص" data-action="minus">−</button><div class="count" id="count-g1">0</div><button class="step plus" aria-label="زائد" data-action="plus">+</button></div></div>
+ <div class="item" data-key="g2" data-rate="2000"><div class="info"><div class="name">زوجي — لاعبان</div><div class="detail">2,000 د.ع لكل لعبة</div></div><div class="row-total" id="sum-g2">0 د.ع</div><div class="controls"><button class="step minus" aria-label="ناقص" data-action="minus">−</button><div class="count" id="count-g2">0</div><button class="step plus" aria-label="زائد" data-action="plus">+</button></div></div>
+ <div class="item" data-key="g3" data-rate="3000"><div class="info"><div class="name">ثلاثي — 3 لاعبين</div><div class="detail">3,000 د.ع لكل لعبة</div></div><div class="row-total" id="sum-g3">0 د.ع</div><div class="controls"><button class="step minus" aria-label="ناقص" data-action="minus">−</button><div class="count" id="count-g3">0</div><button class="step plus" aria-label="زائد" data-action="plus">+</button></div></div>
+ <div class="item" data-key="g4" data-rate="4000"><div class="info"><div class="name">رباعي — 4 لاعبين</div><div class="detail">4,000 د.ع لكل لعبة</div></div><div class="row-total" id="sum-g4">0 د.ع</div><div class="controls"><button class="step minus" aria-label="ناقص" data-action="minus">−</button><div class="count" id="count-g4">0</div><button class="step plus" aria-label="زائد" data-action="plus">+</button></div></div>
+</section>
+
+<div class="section-title">الساعات حسب فئة الجهاز</div>
+<section class="group" id="hours">
+ <div class="item" data-key="h4" data-rate="4000"><div class="info"><div class="name">فئة 4,000</div><div class="detail">4,000 د.ع لكل ساعة</div></div><div class="row-total" id="sum-h4">0 د.ع</div><div class="controls"><button class="step minus" aria-label="ناقص" data-action="minus">−</button><div class="count" id="count-h4">0</div><button class="step plus" aria-label="زائد" data-action="plus">+</button></div></div>
+ <div class="item" data-key="h6" data-rate="6000"><div class="info"><div class="name">فئة 6,000</div><div class="detail">6,000 د.ع لكل ساعة</div></div><div class="row-total" id="sum-h6">0 د.ع</div><div class="controls"><button class="step minus" aria-label="ناقص" data-action="minus">−</button><div class="count" id="count-h6">0</div><button class="step plus" aria-label="زائد" data-action="plus">+</button></div></div>
+ <div class="item" data-key="h8" data-rate="8000"><div class="info"><div class="name">فئة 8,000</div><div class="detail">8,000 د.ع لكل ساعة</div></div><div class="controls"><button class="step minus" aria-label="ناقص" data-action="minus">−</button><div class="count" id="count-h8">0</div><button class="step plus" aria-label="زائد" data-action="plus">+</button></div><div class="row-total" id="sum-h8">0 د.ع</div></div>
+</section>
+
+<div class="actions">
+ <button class="action" id="export">تنزيل تقرير اليوم CSV</button>
+ <button class="action" id="backup">نسخة احتياطية كاملة</button>
+ <button class="action" id="restore">استعادة نسخة</button>
+ <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+ <button class="action danger" id="reset">تصفير اليوم وحفظ ملخصه</button>
+</div>
+<div class="note">كل ضغطة + تضيف لعبة واحدة أو ساعة واحدة. زر − ينقص واحدة. يعمل التطبيق دون إنترنت بعد أول فتح ناجح وهو متصل، وتُحفظ بياناته على هذا الجهاز. خذ نسخة احتياطية دورياً؛ حذف بيانات المتصفح أو فقدان الجهاز قد يؤدي إلى فقدان البيانات. العمولة تُحسب على الألعاب والساعات معاً.</div>
+
+<section class="history">
+ <div class="section-title">ملخصات الأيام السابقة</div>
+ <div id="historyList" class="group" style="padding:0 12px"><div class="note">لا توجد أيام محفوظة بعد.</div></div>
+</section>
+<footer>نظام متابعة واردات البليستيشن — النسبة المعتمدة 3%</footer>
+</main>
+<script>
+const keys = {g1:1000,g2:2000,g3:3000,g4:4000,h4:4000,h6:6000,h8:8000};
+const labels = {g1:"فردي",g2:"زوجي",g3:"ثلاثي",g4:"رباعي",h4:"ساعة فئة 4000",h6:"ساعة فئة 6000",h8:"ساعة فئة 8000"};
+const todayKey = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const fmt = n => Math.round(n).toLocaleString("en-US");
+let state = {};
+let history = [];
+function load(){
+ try{state=JSON.parse(localStorage.getItem("ps_counter_state")||"{}");history=JSON.parse(localStorage.getItem("ps_counter_history")||"[]");}catch(e){state={};history=[];}
+ if(state.date!==todayKey()){ if(state.date && state.counts) archiveCurrent(); state={date:todayKey(),counts:{}}; }
+ for(const k in keys) state.counts[k]=Number(state.counts[k]||0);
+ save();
+}
+function save(){localStorage.setItem("ps_counter_state",JSON.stringify(state));localStorage.setItem("ps_counter_history",JSON.stringify(history));}
+async function requestPersistentStorage(){try{if(navigator.storage?.persist) await navigator.storage.persist();}catch(e){}}
+function archiveCurrent(){
+ const total=Object.entries(keys).reduce((s,[k,v])=>s+(Number(state.counts?.[k]||0)*v),0);
+ if(total>0 && !history.some(x=>x.date===state.date)) history.unshift({date:state.date,total,commission:Math.round(total*.03),counts:{...state.counts}});
+}
+function render(){
+ let revenue=0,count=0;
+ for(const [k,rate] of Object.entries(keys)){
+  const n=Number(state.counts[k]||0); revenue+=n*rate;count+=n;
+  document.getElementById("count-"+k).textContent=n;
+  document.getElementById("sum-"+k).textContent=fmt(n*rate)+" د.ع";
+  const minus=document.querySelector(`[data-key="${k}"] .minus`);
+  if(minus) minus.disabled=n===0;
+ }
+ document.getElementById("revenue").textContent=fmt(revenue);
+ document.getElementById("commission").textContent=fmt(revenue*.03);
+ document.getElementById("totalCount").textContent=fmt(count);
+ document.getElementById("today").textContent="اليوم: "+state.date;
+ const list=document.getElementById("historyList");
+ list.innerHTML=history.length?history.map(x=>`<div class="history-entry"><span>${x.date}</span><span>الواردات ${fmt(x.total)} د.ع<br>عمولتك ${fmt(x.commission)} د.ع</span></div>`).join(""):'<div class="note">لا توجد أيام محفوظة بعد.</div>';
+}
+document.querySelectorAll(".item button").forEach(btn=>btn.addEventListener("click",()=>{
+ const item=btn.closest(".item"),k=item.dataset.key;
+ state.counts[k]=Math.max(0,Number(state.counts[k]||0)+(btn.dataset.action==="plus"?1:-1));
+ save();render();
+}));
+document.getElementById("reset").addEventListener("click",()=>{
+ const total=Object.entries(keys).reduce((s,[k,v])=>s+state.counts[k]*v,0);
+ if(total===0){alert("ماكو واردات مسجلة حتى يتم تصفيرها.");return;}
+ if(!confirm(`تأكيد إنهاء اليوم؟\nالواردات: ${fmt(total)} د.ع\nعمولتك: ${fmt(total*.03)} د.ع\nراح ينحفظ الملخص وتتصفر العدادات.`))return;
+ archiveCurrent();state={date:todayKey(),counts:{}};save();render();
+});
+document.getElementById("export").addEventListener("click",()=>{
+ const rows=[["الفئة","العدد","سعر الوحدة","الإجمالي"]];
+ for(const [k,rate] of Object.entries(keys))rows.push([labels[k],state.counts[k],rate,state.counts[k]*rate]);
+ const total=Object.entries(keys).reduce((s,[k,v])=>s+state.counts[k]*v,0);
+ rows.push(["إجمالي الواردات","","",total],["عمولتك 3%","","",Math.round(total*.03)]);
+ const csv="\ufeff"+rows.map(r=>r.join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download=`playstation-${state.date}.csv`;a.click();URL.revokeObjectURL(a.href);
+});
+document.getElementById("backup").addEventListener("click",()=>{
+ const data={app:"PlayStation Counter",version:1,exportedAt:new Date().toISOString(),state,history};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`playstation-backup-${todayKey()}.json`;a.click();URL.revokeObjectURL(a.href);
+});
+document.getElementById("restore").addEventListener("click",()=>document.getElementById("restoreFile").click());
+document.getElementById("restoreFile").addEventListener("change",async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{const data=JSON.parse(await file.text());if(!data.state?.counts||!Array.isArray(data.history))throw new Error("invalid");
+  if(!confirm("استعادة النسخة ستستبدل البيانات الحالية على هذا الجهاز. هل تريد المتابعة؟"))return;
+  state=data.state;history=data.history;
+  if(state.date!==todayKey()){archiveCurrent();state={date:todayKey(),counts:{}};}
+  for(const k in keys)state.counts[k]=Number(state.counts[k]||0);
+  save();render();alert("تمت استعادة النسخة الاحتياطية.");
+ }catch(err){alert("الملف غير صالح أو ليس نسخة احتياطية لهذا النظام.");}finally{e.target.value="";}
+});
+function updateConnection(){const el=document.getElementById("connection");el.textContent=navigator.onLine?"● متصل بالإنترنت":"● تعمل دون إنترنت";el.style.color=navigator.onLine?"#53d6a0":"#ffca72";}
+window.addEventListener("online",updateConnection);window.addEventListener("offline",updateConnection);
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+load();render();updateConnection();requestPersistentStorage();
+</script>
+</body>
+</html>
